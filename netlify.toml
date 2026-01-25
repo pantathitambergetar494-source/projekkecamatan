@@ -1,12 +1,23 @@
 [build]
   command = "npm run build"
   publish = "dist"
-  functions = "backend"
+  functions = "netlify/functions"
 
 [dev]
   command = "npm run dev"
   port = 5173
+  functions = "netlify/functions"
 
+[functions]
+  node_bundler = "esbuild"
+
+# API redirect - must come BEFORE the catch-all redirect
+[[redirects]]
+  from = "/api/upload"
+  to = "/.netlify/functions/upload"
+  status = 200
+
+# SPA catch-all redirect
 [[redirects]]
   from = "/*"
   to = "/index.html"
@@ -21,6 +32,13 @@
 
 [[headers]]
   for = "/api/*"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+    Access-Control-Allow-Methods = "GET, POST, PUT, DELETE, OPTIONS"
+    Access-Control-Allow-Headers = "Content-Type"
+
+[[headers]]
+  for = "/.netlify/functions/*"
   [headers.values]
     Access-Control-Allow-Origin = "*"
     Access-Control-Allow-Methods = "GET, POST, PUT, DELETE, OPTIONS"
