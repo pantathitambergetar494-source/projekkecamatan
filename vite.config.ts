@@ -18,12 +18,16 @@ export default defineConfig({
     outDir: 'dist',
     sourcemap: false,
     minify: 'terser',
+    target: 'esnext',
     rollupOptions: {
       output: {
         manualChunks: {
           'recharts': ['recharts'],
           'vendor': ['react', 'react-dom']
-        }
+        },
+        entryFileNames: 'assets/[name].[hash].js',
+        chunkFileNames: 'assets/[name].[hash].js',
+        assetFileNames: 'assets/[name].[hash][extname]'
       }
     }
   },

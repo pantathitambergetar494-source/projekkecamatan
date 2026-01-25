@@ -2,8 +2,10 @@ import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import { LayoutDashboard, UploadCloud, FileSpreadsheet, Filter, Search, Menu, TrendingUp, AlertTriangle, Banknote, Bot, Loader2, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Info } from 'lucide-react';
 
-// API Base URL
-const API_BASE = 'http://localhost:5000/api';
+// API Base URL - Works both locally and in production
+const API_BASE = import.meta.env.PROD 
+  ? `${window.location.origin}/api` 
+  : 'http://localhost:5000/api';
 
 // --- TIPE DATA ---
 type UmkmData = {
