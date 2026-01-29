@@ -1,4 +1,5 @@
 import { parseCSVBuffer, normalizeData, detectDuplicates, validateNIK } from '../utils/csvParser.js';
+import { setCurrentDataset as syncAnalysisDataset } from './analysisController.js';
 
 // In-memory storage (clear on restart)
 let currentDataset = [];
@@ -43,6 +44,10 @@ export const uploadCSV = async (req, res, next) => {
 
     // Store in memory
     currentDataset = dataWithNikValidation;
+
+    // Sync dataset to analysis controller for AI insights
+    syncAnalysisDataset(dataWithNikValidation);
+
     console.log(`✅ Dataset stored in memory: ${currentDataset.length} records`);
 
     res.success(
