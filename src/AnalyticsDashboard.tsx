@@ -354,6 +354,119 @@ export default function AnalyticsDashboard() {
             </div>
           )}
 
+          {/* AI INSIGHT TAB */}
+          {activeTab === 'insight' && (
+            <div className="space-y-6 animate-in fade-in duration-500">
+              {/* Main AI Insight Card */}
+              <div className="bg-gradient-to-r from-indigo-600 to-blue-600 rounded-2xl p-1 shadow-lg">
+                <div className="bg-white/10 backdrop-blur-sm rounded-xl p-6 text-white border border-white/20">
+                  <div className="flex items-start gap-4">
+                    <Bot size={32} className="text-yellow-300 shrink-0" />
+                    <div>
+                      <h3 className="font-bold text-xl mb-2">Analisis AI ({filterDesa})</h3>
+                      <p className="text-blue-100 text-sm mb-3">{aiInsight.summary} {aiInsight.highlight}</p>
+                      <div className="bg-black/20 rounded-lg p-3 px-4 text-sm font-medium border-l-4 border-yellow-400">
+                        <span className="text-yellow-300 font-bold">Rekomendasi:</span> {aiInsight.action}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Detailed Breakdown */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* Category Distribution */}
+                <div className="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm">
+                  <h3 className="font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <AlertTriangle size={18} className="text-amber-500" />
+                    Distribusi Tingkat Kerusakan
+                  </h3>
+                  <div className="space-y-3">
+                    {['Berat', 'Sedang', 'Ringan'].map((kategori) => {
+                      const count = filteredData.filter(d => d.kategori === kategori).length;
+                      const percentage = filteredData.length > 0 ? (count / filteredData.length * 100).toFixed(1) : '0';
+                      const colors: Record<string, string> = {
+                        Berat: 'bg-rose-500',
+                        Sedang: 'bg-amber-500',
+                        Ringan: 'bg-emerald-500'
+                      };
+                      return (
+                        <div key={kategori}>
+                          <div className="flex justify-between text-sm mb-1">
+                            <span className="font-medium text-slate-700">{kategori}</span>
+                            <span className="text-slate-500">{count} UMKM ({percentage}%)</span>
+                          </div>
+                          <div className="w-full bg-slate-100 rounded-full h-2">
+                            <div
+                              className={`${colors[kategori]} h-2 rounded-full transition-all duration-500`}
+                              style={{ width: `${percentage}%` }}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Top Affected Businesses */}
+                <div className="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm">
+                  <h3 className="font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <TrendingUp size={18} className="text-rose-500" />
+                    5 UMKM Paling Terdampak
+                  </h3>
+                  <div className="space-y-2">
+                    {[...filteredData]
+                      .sort((a, b) => b.kerugian - a.kerugian)
+                      .slice(0, 5)
+                      .map((umkm, idx) => (
+                        <div key={umkm.id} className="flex items-center justify-between p-2 bg-slate-50 rounded-lg">
+                          <div className="flex items-center gap-3">
+                            <span className={`w-6 h-6 flex items-center justify-center rounded-full text-xs font-bold ${
+                              idx === 0 ? 'bg-rose-100 text-rose-600' : 'bg-slate-200 text-slate-600'
+                            }`}>{idx + 1}</span>
+                            <div>
+                              <p className="font-medium text-slate-800 text-sm">{umkm.nama}</p>
+                              <p className="text-xs text-slate-500">{umkm.desa}</p>
+                            </div>
+                          </div>
+                          <span className="text-rose-600 font-semibold text-sm">{formatRupiah(umkm.kerugian)}</span>
+                        </div>
+                      ))}
+                    {filteredData.length === 0 && (
+                      <p className="text-slate-400 text-sm text-center py-4">Tidak ada data</p>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Statistics Summary */}
+              <div className="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm">
+                <h3 className="font-bold text-slate-800 mb-4 flex items-center gap-2">
+                  <Banknote size={18} className="text-blue-500" />
+                  Ringkasan Statistik
+                </h3>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  <div className="bg-slate-50 rounded-xl p-4 text-center">
+                    <p className="text-2xl font-bold text-slate-800">{metrics.totalUnit}</p>
+                    <p className="text-xs text-slate-500 mt-1">Total UMKM</p>
+                  </div>
+                  <div className="bg-rose-50 rounded-xl p-4 text-center">
+                    <p className="text-2xl font-bold text-rose-600">{formatRupiah(metrics.totalKerugian)}</p>
+                    <p className="text-xs text-slate-500 mt-1">Total Kerugian</p>
+                  </div>
+                  <div className="bg-amber-50 rounded-xl p-4 text-center">
+                    <p className="text-2xl font-bold text-amber-600">{formatRupiah(metrics.avgKerugian)}</p>
+                    <p className="text-xs text-slate-500 mt-1">Rata-rata Kerugian</p>
+                  </div>
+                  <div className="bg-blue-50 rounded-xl p-4 text-center">
+                    <p className="text-2xl font-bold text-blue-600">{metrics.desaTerdampak}</p>
+                    <p className="text-xs text-slate-500 mt-1">Desa Terdampak</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* DATA TAB */}
           {activeTab === 'data' && (
             <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden animate-in fade-in">
@@ -527,6 +640,7 @@ export default function AnalyticsDashboard() {
       {/* Mobile Nav */}
       <div className="md:hidden fixed bottom-4 left-4 right-4 z-40 bg-slate-900/90 backdrop-blur-xl rounded-2xl p-2 flex justify-around shadow-2xl">
         <MobileNavItem icon={LayoutDashboard} active={activeTab === 'dashboard'} onClick={() => setActiveTab('dashboard')} />
+        <MobileNavItem icon={Bot} active={activeTab === 'insight'} onClick={() => setActiveTab('insight')} />
         <button onClick={() => setIsUploading(true)} className="bg-blue-600 text-white p-3 rounded-full -mt-6 shadow-lg border-4 border-slate-100"><UploadCloud size={24}/></button>
         <MobileNavItem icon={FileSpreadsheet} active={activeTab === 'data'} onClick={() => setActiveTab('data')} />
       </div>
